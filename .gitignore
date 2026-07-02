@@ -1,0 +1,10 @@
+.DS_Store
+node_modules
+.next
+out
+coverage
+.env
+.env*.local
+!.env.example
+prisma/*.db
+prisma/*.db-journal
