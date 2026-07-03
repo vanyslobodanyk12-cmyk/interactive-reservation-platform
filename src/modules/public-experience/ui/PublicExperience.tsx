@@ -33,6 +33,7 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
 
   const handleSceneChange = (sceneId: SceneId) => {
     setCurrentSceneId(sceneId);
+    setSelectedContext(null);
   };
 
   const handleContextSelect = (context: SelectableContext) => {
@@ -83,8 +84,6 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
             <h1 id="current-scene-title">{currentScene.title}</h1>
             <p>{currentScene.description}</p>
           </div>
-
-          <p className={styles.atmosphereHint}>{currentScene.atmosphere}</p>
 
           <div className={styles.hotspotLayer} aria-label="Навігація простором">
             {currentScene.navigationPoints.map((point) => (

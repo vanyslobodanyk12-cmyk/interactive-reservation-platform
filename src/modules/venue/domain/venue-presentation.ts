@@ -3,7 +3,7 @@ export type SceneId = "entrance" | "main-hall" | "terrace";
 export type NavigationPoint = {
   label: string;
   targetSceneId: SceneId;
-  placement: "center" | "left" | "right" | "bottomLeft" | "bottomRight";
+  placement: "center" | "left" | "right" | "bottomLeft";
 };
 
 export type SelectableContext = {
@@ -17,7 +17,6 @@ export type VenueScene = {
   id: SceneId;
   title: string;
   description: string;
-  atmosphere: string;
   visualTone: "entrance" | "hall" | "terrace";
   navigationPoints: NavigationPoint[];
   selectableContexts: SelectableContext[];

@@ -11,11 +11,10 @@ export const mockVenuePresentation: VenuePresentation = {
       id: "entrance",
       title: "Вхід",
       description: "Тепле світло запрошує всередину.",
-      atmosphere: "Ви стоїте перед входом.",
       visualTone: "entrance",
       navigationPoints: [
         { label: "Увійти", targetSceneId: "main-hall", placement: "center" },
-        { label: "Тераса", targetSceneId: "terrace", placement: "right" }
+        { label: "На терасу", targetSceneId: "terrace", placement: "right" }
       ],
       selectableContexts: []
     },
@@ -23,7 +22,6 @@ export const mockVenuePresentation: VenuePresentation = {
       id: "main-hall",
       title: "Головний зал",
       description: "М'яке світло і жива, але спокійна атмосфера.",
-      atmosphere: "Вечеря в центрі настрою закладу.",
       visualTone: "hall",
       navigationPoints: [
         {
@@ -52,7 +50,6 @@ export const mockVenuePresentation: VenuePresentation = {
       id: "terrace",
       title: "Тераса",
       description: "Повітря, вечірнє світло і простір.",
-      atmosphere: "Місто поруч, вечір спокійний.",
       visualTone: "terrace",
       navigationPoints: [
         { label: "До залу", targetSceneId: "main-hall", placement: "left" },
