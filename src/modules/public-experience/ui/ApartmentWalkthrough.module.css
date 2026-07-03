@@ -1,0 +1,227 @@
+.shell {
+  min-height: 100vh;
+  overflow: hidden;
+  background: #090909;
+  color: #fffaf0;
+}
+
+.stage {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #111;
+  isolation: isolate;
+}
+
+.imageFrame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.imageFrame::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 54%) 0%, transparent 28%, rgb(0 0 0 / 58%) 100%),
+    linear-gradient(90deg, rgb(0 0 0 / 34%) 0%, transparent 18% 82%, rgb(0 0 0 / 34%) 100%);
+  pointer-events: none;
+}
+
+.sceneImage {
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transform: scale(1.01);
+  transition:
+    opacity 220ms ease-out,
+    transform 420ms ease-out;
+}
+
+.imageLoaded {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.heroOverlay,
+.sceneHeader,
+.hotspotLayer {
+  position: absolute;
+  z-index: 2;
+}
+
+.heroOverlay {
+  left: 1rem;
+  right: 1rem;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.kicker {
+  margin: 0;
+  color: rgb(255 229 178 / 88%);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.heroOverlay h1,
+.sceneHeader h1 {
+  margin: 0;
+  color: #fffaf0;
+  letter-spacing: 0;
+  text-shadow: 0 0.2rem 1rem rgb(0 0 0 / 52%);
+}
+
+.heroOverlay h1 {
+  max-width: 22rem;
+  font-size: 2.65rem;
+  line-height: 0.98;
+}
+
+.heroOverlay p {
+  max-width: 20rem;
+  margin: 0;
+  color: rgb(255 250 240 / 86%);
+  line-height: 1.45;
+  text-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 50%);
+}
+
+.primaryButton,
+.hotspotButton {
+  min-height: 3rem;
+  border: 1px solid rgb(255 244 220 / 30%);
+  border-radius: 999rem;
+  font: inherit;
+}
+
+.primaryButton {
+  justify-self: start;
+  padding: 0.9rem 1.15rem;
+  background: #fff1d2;
+  color: #16100d;
+  font-weight: 800;
+  box-shadow: 0 1rem 2rem rgb(0 0 0 / 36%);
+  cursor: pointer;
+}
+
+.sceneHeader {
+  top: calc(1rem + env(safe-area-inset-top));
+  left: 1rem;
+  right: 1rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sceneHeader h1 {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.hotspotLayer {
+  inset: 0;
+  pointer-events: none;
+}
+
+.hotspotButton {
+  position: absolute;
+  pointer-events: auto;
+  display: grid;
+  align-content: center;
+  padding: 0.68rem 0.92rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 0.7rem 1.5rem rgb(0 0 0 / 34%);
+}
+
+.hotspotButton {
+  gap: 0.15rem;
+  background: rgb(18 14 12 / 68%);
+  color: #fffaf0;
+  backdrop-filter: blur(0.45rem);
+}
+
+.hotspotButton::before {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  content: "";
+  background: #ffe2a0;
+  box-shadow: 0 0 0 0.35rem rgb(255 226 160 / 18%);
+}
+
+.center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.forward {
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+}
+
+.left {
+  left: 7%;
+  top: 54%;
+  transform: translateY(-50%);
+}
+
+.right {
+  right: 7%;
+  top: 54%;
+  transform: translateY(-50%);
+}
+
+.back {
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: rgb(255 250 240 / 82%);
+  color: #15100d;
+}
+
+@media (max-width: 430px) {
+  .left {
+    left: 5%;
+  }
+
+  .right {
+    right: 5%;
+  }
+}
+
+@media (min-width: 720px) {
+  .stage {
+    min-height: 100vh;
+  }
+
+  .heroOverlay,
+  .sceneHeader {
+    left: max(2rem, calc((100vw - 72rem) / 2));
+  }
+
+  .heroOverlay {
+    bottom: 3rem;
+  }
+
+  .heroOverlay h1 {
+    max-width: 36rem;
+    font-size: 4.4rem;
+  }
+
+  .left {
+    left: max(4rem, calc((100vw - 58rem) / 2));
+  }
+
+  .right {
+    right: max(4rem, calc((100vw - 58rem) / 2));
+  }
+}
