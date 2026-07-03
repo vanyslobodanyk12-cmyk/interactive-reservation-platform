@@ -3,12 +3,14 @@ export type SceneId = "entrance" | "main-hall" | "terrace";
 export type NavigationPoint = {
   label: string;
   targetSceneId: SceneId;
+  placement: "center" | "left" | "right" | "bottomLeft" | "bottomRight";
 };
 
 export type SelectableContext = {
   id: string;
   label: string;
-  description: string;
+  hint: string;
+  placement: "left" | "right" | "bottom";
 };
 
 export type VenueScene = {

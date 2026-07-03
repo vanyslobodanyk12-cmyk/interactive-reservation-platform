@@ -45,12 +45,15 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
   return (
     <main className={styles.shell}>
       {!hasStarted ? (
-        <section className={styles.hero} aria-labelledby="venue-hero-title">
-          <div className={styles.heroVisual} aria-hidden="true">
-            <div className={styles.heroDoorway} />
+        <section
+          className={`${styles.sceneStage} ${styles.heroStage}`}
+          aria-labelledby="venue-hero-title"
+        >
+          <div className={`${styles.sceneBackdrop} ${styles.entrance}`}>
+            <div className={styles.venueDepth} aria-hidden="true" />
           </div>
 
-          <div className={styles.heroContent}>
+          <div className={styles.heroOverlay}>
             <p className={styles.venueName}>{presentation.venueName}</p>
             <h1 id="venue-hero-title">{presentation.headline}</h1>
             <p className={styles.heroText}>{presentation.supportingText}</p>
@@ -65,92 +68,68 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
         </section>
       ) : (
         <section
-          className={styles.experience}
+          className={styles.sceneStage}
           aria-labelledby="current-scene-title"
         >
           <div
-            className={`${styles.sceneVisual} ${styles[currentScene.visualTone]}`}
+            className={`${styles.sceneBackdrop} ${styles[currentScene.visualTone]}`}
             aria-hidden="true"
           >
-            <div className={styles.depthLayer} />
-            <div className={styles.sceneMarker}>{currentScene.title}</div>
+            <div className={styles.venueDepth} />
           </div>
 
-          <div className={styles.scenePanel}>
+          <div className={styles.sceneHeader}>
             <p className={styles.venueName}>{presentation.venueName}</p>
             <h1 id="current-scene-title">{currentScene.title}</h1>
-            <p className={styles.sceneDescription}>{currentScene.description}</p>
-
-            <div className={styles.contextBlock}>
-              <span className={styles.sectionLabel}>Атмосфера</span>
-              <p>{currentScene.atmosphere}</p>
-            </div>
-
-            <div className={styles.navigationBlock}>
-              <span className={styles.sectionLabel}>Куди далі</span>
-              <div className={styles.hotspots}>
-                {currentScene.navigationPoints.map((point) => (
-                  <button
-                    className={styles.hotspotButton}
-                    key={`${currentScene.id}-${point.targetSceneId}`}
-                    type="button"
-                    onClick={() => handleSceneChange(point.targetSceneId)}
-                  >
-                    {point.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {currentScene.selectableContexts.length > 0 ? (
-              <div className={styles.choiceBlock}>
-                <span className={styles.sectionLabel}>Місце, яке може підійти</span>
-                <div className={styles.choices}>
-                  {currentScene.selectableContexts.map((context) => {
-                    const isSelected = selectedContext?.id === context.id;
-
-                    return (
-                      <button
-                        className={`${styles.choiceButton} ${
-                          isSelected ? styles.selectedChoice : ""
-                        }`}
-                        key={context.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => handleContextSelect(context)}
-                      >
-                        <span>{context.label}</span>
-                        <small>{context.description}</small>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-
-            <aside className={styles.selectionPanel} aria-live="polite">
-              {selectedContext ? (
-                <>
-                  <span className={styles.sectionLabel}>Ваш вибір</span>
-                  <strong>Ви обрали: {selectedContext.label}</strong>
-                  <p>
-                    Контекст збережено з простору «{selectedContext.sceneTitle}».
-                  </p>
-                  <button className={styles.disabledButton} type="button" disabled>
-                    Бронювання буде наступним кроком
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className={styles.sectionLabel}>Ваш вибір</span>
-                  <p>
-                    Оберіть місце або настрій, який найбільше підходить для
-                    вашого вечора.
-                  </p>
-                </>
-              )}
-            </aside>
+            <p>{currentScene.description}</p>
           </div>
+
+          <p className={styles.atmosphereHint}>{currentScene.atmosphere}</p>
+
+          <div className={styles.hotspotLayer} aria-label="Навігація простором">
+            {currentScene.navigationPoints.map((point) => (
+              <button
+                className={`${styles.hotspotButton} ${styles[point.placement]}`}
+                key={`${currentScene.id}-${point.targetSceneId}`}
+                type="button"
+                onClick={() => handleSceneChange(point.targetSceneId)}
+              >
+                {point.label}
+              </button>
+            ))}
+          </div>
+
+          {currentScene.selectableContexts.length > 0 ? (
+            <div className={styles.contextLayer} aria-label="Вибір місця">
+              {currentScene.selectableContexts.map((context) => {
+                const isSelected = selectedContext?.id === context.id;
+
+                return (
+                  <button
+                    className={`${styles.contextButton} ${
+                      styles[context.placement]
+                    } ${isSelected ? styles.selectedContext : ""}`}
+                    key={context.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleContextSelect(context)}
+                  >
+                    <span>{context.label}</span>
+                    <small>{context.hint}</small>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {selectedContext ? (
+            <aside className={styles.selectionBar} aria-live="polite">
+              <strong>Ви обрали: {selectedContext.label}</strong>
+              <button className={styles.disabledButton} type="button" disabled>
+                Бронювання буде наступним кроком
+              </button>
+            </aside>
+          ) : null}
         </section>
       )}
     </main>

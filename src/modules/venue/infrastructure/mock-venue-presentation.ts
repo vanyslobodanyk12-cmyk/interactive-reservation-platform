@@ -3,70 +3,71 @@ import type { VenuePresentation } from "../domain/venue-presentation";
 export const mockVenuePresentation: VenuePresentation = {
   venueName: "Ресторан Ліхтар",
   headline: "Відчуйте заклад до першого візиту",
-  supportingText:
-    "Ознайомтесь із простором, оберіть місце, яке підходить саме для вашого вечора, і бронюйте з упевненістю.",
+  supportingText: "Зайдіть всередину й оберіть відчуття вечора.",
   primaryCta: "Почати прогулянку",
   initialSceneId: "entrance",
   scenes: [
     {
       id: "entrance",
       title: "Вхід",
-      description:
-        "Ви стоїте перед входом: тепле світло зсередини, спокійний ритм вечора і перше відчуття місця.",
-      atmosphere:
-        "Підходить для першого враження: тут легко зрозуміти, чи хочеться зайти далі або одразу звернути до тераси.",
+      description: "Тепле світло запрошує всередину.",
+      atmosphere: "Ви стоїте перед входом.",
       visualTone: "entrance",
       navigationPoints: [
-        { label: "Увійти", targetSceneId: "main-hall" },
-        { label: "На терасу", targetSceneId: "terrace" }
+        { label: "Увійти", targetSceneId: "main-hall", placement: "center" },
+        { label: "Тераса", targetSceneId: "terrace", placement: "right" }
       ],
       selectableContexts: []
     },
     {
       id: "main-hall",
       title: "Головний зал",
-      description:
-        "Усередині простір стає живішим: м'яке світло, відкрита посадка і кілька зон з різним настроєм.",
-      atmosphere:
-        "Головний зал підійде для вечері, де хочеться бути в центрі атмосфери, але без зайвого поспіху.",
+      description: "М'яке світло і жива, але спокійна атмосфера.",
+      atmosphere: "Вечеря в центрі настрою закладу.",
       visualTone: "hall",
       navigationPoints: [
-        { label: "Назад до входу", targetSceneId: "entrance" },
-        { label: "На терасу", targetSceneId: "terrace" }
+        {
+          label: "Назад до входу",
+          targetSceneId: "entrance",
+          placement: "bottomLeft"
+        },
+        { label: "На терасу", targetSceneId: "terrace", placement: "right" }
       ],
       selectableContexts: [
         {
           id: "window-table",
           label: "Столик біля вікна",
-          description:
-            "Більше світла, вид на вулицю і відчуття приватності без відриву від залу."
+          hint: "Світло і трохи приватності.",
+          placement: "left"
         },
         {
           id: "quiet-corner",
           label: "Тихий куток",
-          description:
-            "Спокійніший настрій для розмови, побачення або вечора без шуму."
+          hint: "Для розмови без зайвого шуму.",
+          placement: "bottom"
         }
       ]
     },
     {
       id: "terrace",
       title: "Тераса",
-      description:
-        "Тераса відкриває вечір назовні: повітря, м'яке світло і простір для повільної розмови.",
-      atmosphere:
-        "Це вибір для гостей, які хочуть більше простору, легкості і відчуття міста поруч.",
+      description: "Повітря, вечірнє світло і простір.",
+      atmosphere: "Місто поруч, вечір спокійний.",
       visualTone: "terrace",
       navigationPoints: [
-        { label: "До головного залу", targetSceneId: "main-hall" },
-        { label: "Назад до входу", targetSceneId: "entrance" }
+        { label: "До залу", targetSceneId: "main-hall", placement: "left" },
+        {
+          label: "Назад до входу",
+          targetSceneId: "entrance",
+          placement: "bottomLeft"
+        }
       ],
       selectableContexts: [
         {
           id: "terrace",
           label: "Тераса",
-          description:
-            "Вечір на відкритому повітрі з м'яким світлом і відчуттям простору."
+          hint: "Відкритий вечір і більше простору.",
+          placement: "right"
         }
       ]
     }
