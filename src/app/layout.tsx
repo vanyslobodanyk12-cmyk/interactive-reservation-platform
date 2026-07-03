@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Venue Experience Platform",
-  description: "AI-first venue experience platform foundation"
+  title: "Ресторан Ліхтар | Відчуйте заклад до першого візиту",
+  description:
+    "Перший статичний зріз AI-first платформи для знайомства з простором закладу до бронювання."
 };
 
 export default function RootLayout({
@@ -13,7 +14,7 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="uk">
       <body>{children}</body>
     </html>
   );
