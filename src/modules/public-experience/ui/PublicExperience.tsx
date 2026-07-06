@@ -53,6 +53,19 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
           <div className={`${styles.sceneBackdrop} ${styles.entrance}`}>
             <div className={styles.venueDepth} aria-hidden="true" />
           </div>
+          <SceneMedia
+            imagePath={
+              presentation.scenes.find(
+                (scene) => scene.id === presentation.initialSceneId
+              )?.imagePath
+            }
+            key={
+              presentation.scenes.find(
+                (scene) => scene.id === presentation.initialSceneId
+              )?.imagePath ?? "missing-hero"
+            }
+            title={presentation.headline}
+          />
 
           <div className={styles.heroOverlay}>
             <p className={styles.venueName}>{presentation.venueName}</p>
@@ -78,6 +91,11 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
           >
             <div className={styles.venueDepth} />
           </div>
+          <SceneMedia
+            imagePath={currentScene.imagePath}
+            key={currentScene.imagePath ?? currentScene.id}
+            title={currentScene.title}
+          />
 
           <div className={styles.sceneHeader}>
             <p className={styles.venueName}>{presentation.venueName}</p>
@@ -90,10 +108,18 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
               <button
                 className={`${styles.hotspotButton} ${styles[point.placement]}`}
                 key={`${currentScene.id}-${point.targetSceneId}`}
+                aria-disabled={point.disabled}
+                disabled={point.disabled}
                 type="button"
-                onClick={() => handleSceneChange(point.targetSceneId)}
+                title={point.disabled ? point.disabledHint : undefined}
+                onClick={() => {
+                  if (!point.disabled) {
+                    handleSceneChange(point.targetSceneId);
+                  }
+                }}
               >
                 {point.label}
+                {point.disabledHint ? <small>{point.disabledHint}</small> : null}
               </button>
             ))}
           </div>
@@ -123,14 +149,60 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
 
           {selectedContext ? (
             <aside className={styles.selectionBar} aria-live="polite">
-              <strong>Ви обрали: {selectedContext.label}</strong>
-              <button className={styles.disabledButton} type="button" disabled>
-                Бронювання буде наступним кроком
+              <strong>
+                {selectedContext.tableNumber
+                  ? `Ви обрали столик №${selectedContext.tableNumber}`
+                  : `Ви обрали: ${selectedContext.label}`}
+              </strong>
+              <button className={styles.disabledButton} type="button">
+                Продовжити бронювання
               </button>
             </aside>
           ) : null}
         </section>
       )}
     </main>
+  );
+}
+
+type SceneMediaProps = {
+  imagePath?: string;
+  title: string;
+};
+
+function SceneMedia({ imagePath, title }: SceneMediaProps) {
+  const [imageState, setImageState] = useState<"loading" | "loaded" | "missing">(
+    imagePath ? "loading" : "missing"
+  );
+
+  if (!imagePath) {
+    return (
+      <div className={styles.missingImageFallback}>
+        <span>Очікується фото: шлях ще не задано</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.sceneMedia}>
+      {imageState !== "missing" ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Real venue photos may be absent during MVP setup, so this path needs simple onError fallback handling.
+        <img
+          alt={title}
+          className={`${styles.scenePhoto} ${
+            imageState === "loaded" ? styles.scenePhotoLoaded : ""
+          }`}
+          src={imagePath}
+          onLoad={() => setImageState("loaded")}
+          onError={() => setImageState("missing")}
+        />
+      ) : null}
+
+      {imageState !== "loaded" ? (
+        <div className={styles.missingImageFallback}>
+          <span>Очікується фото: {imagePath}</span>
+        </div>
+      ) : null}
+    </div>
   );
 }

@@ -1,3 +1,9 @@
+import type {
+  SceneHotspot,
+  SceneHotspotPlacement,
+  SceneNode
+} from "./scene-engine";
+
 export type ApartmentSceneId =
   | "entrance-door"
   | "entry-hall"
@@ -19,22 +25,16 @@ export type ApartmentSceneId =
   | "bedroom-balcony"
   | "bedroom-balcony-view";
 
-export type ApartmentHotspotPlacement =
-  | "center"
-  | "left"
-  | "right"
-  | "forward"
-  | "back";
+export type ApartmentHotspotPlacement = Extract<
+  SceneHotspotPlacement,
+  "center" | "left" | "right" | "forward" | "back"
+>;
 
-export type ApartmentHotspot = {
-  label: string;
-  targetSceneId: ApartmentSceneId;
+export type ApartmentHotspot = SceneHotspot<ApartmentSceneId> & {
   placement: ApartmentHotspotPlacement;
 };
 
-export type ApartmentScene = {
-  id: ApartmentSceneId;
-  title: string;
+export type ApartmentScene = Omit<SceneNode<ApartmentSceneId>, "hotspots"> & {
   imagePath: string;
   hotspots: ApartmentHotspot[];
 };

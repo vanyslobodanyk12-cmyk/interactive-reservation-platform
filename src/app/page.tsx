@@ -1,6 +1,6 @@
 import { PublicExperience } from "@/modules/public-experience/ui/PublicExperience";
-import { mockVenuePresentation } from "@/modules/venue/infrastructure/mock-venue-presentation";
+import { mockStumariPresentation } from "@/modules/venue/infrastructure/mock-stumari-presentation";
 
 export default function Home() {
-  return <PublicExperience presentation={mockVenuePresentation} />;
+  return <PublicExperience presentation={mockStumariPresentation} />;
 }

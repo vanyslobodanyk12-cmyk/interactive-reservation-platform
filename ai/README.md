@@ -23,11 +23,12 @@ Every AI agent joining the repository must read files in this order:
 1. `CONSTITUTION.md`
 2. `ROLES.md`
 3. `PRODUCT_BRIEF.md`
-4. `DECISION_RULES.md`
-5. `WORKFLOW.md`
-6. `SELF_CHECK.md`
-7. `GLOSSARY.md`
-8. The relevant file in `workflows/`
+4. `project-directions.md`
+5. `DECISION_RULES.md`
+6. `WORKFLOW.md`
+7. `SELF_CHECK.md`
+8. `GLOSSARY.md`
+9. The relevant file in `workflows/`
 
 Then inspect the repository state.
 
@@ -54,6 +55,7 @@ Never silently ignore repository rules.
 - `CONSTITUTION.md`: timeless principles and constitutional priority
 - `ROLES.md`: roles, ownership, escalation
 - `PRODUCT_BRIEF.md`: concise product identity and MVP direction
+- `project-directions.md`: current route priorities and sandbox boundaries
 - `WORKFLOW.md`: required task execution flow
 - `DECISION_RULES.md`: what AI may decide and what requires approval
 - `SELF_CHECK.md`: mandatory pre-implementation checklist
