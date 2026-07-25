@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type {
+  SceneTransition,
   SceneId,
   SelectableContext,
   VenuePresentation
@@ -23,17 +24,91 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
   );
   const [selectedContext, setSelectedContext] =
     useState<SelectedContext | null>(null);
+  const [reservationIntentStarted, setReservationIntentStarted] =
+    useState(false);
+  const [sceneTransition, setSceneTransition] =
+    useState<SceneTransition>("forward");
+  const [sceneEntered, setSceneEntered] = useState(true);
 
-  const currentScene = useMemo(
-    () =>
-      presentation.scenes.find((scene) => scene.id === currentSceneId) ??
-      presentation.scenes[0],
-    [currentSceneId, presentation.scenes]
+  const scenesById = useMemo(
+    () => new Map(presentation.scenes.map((scene) => [scene.id, scene])),
+    [presentation.scenes]
   );
+  const currentScene = useMemo(
+    () => scenesById.get(currentSceneId) ?? presentation.scenes[0],
+    [currentSceneId, presentation.scenes, scenesById]
+  );
+  const initialScene = useMemo(
+    () =>
+      scenesById.get(presentation.initialSceneId) ?? presentation.scenes[0],
+    [presentation.initialSceneId, presentation.scenes, scenesById]
+  );
+  const usesActionPanel = currentScene.actionLayout === "actionPanel";
+  const routeActionPoints = usesActionPanel
+    ? currentScene.navigationPoints.filter(
+        (point) => point.placement !== "bottomLeft"
+      )
+    : [];
+  const routeSelectContexts = usesActionPanel
+    ? currentScene.selectableContexts
+    : [];
+  const selectedContextBelongsToCurrentScene = selectedContext
+    ? currentScene.selectableContexts.some(
+        (context) => context.id === selectedContext.id
+      )
+    : false;
+  const spatialNavigationPoints = usesActionPanel
+    ? currentScene.navigationPoints.filter((point) => point.placement === "bottomLeft")
+    : currentScene.navigationPoints;
 
-  const handleSceneChange = (sceneId: SceneId) => {
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setSceneEntered(true));
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentScene.id, hasStarted]);
+
+  useEffect(() => {
+    const sceneIdsToPreload = new Set<SceneId>();
+
+    currentScene.navigationPoints.forEach((point) => {
+      sceneIdsToPreload.add(point.targetSceneId);
+    });
+
+    presentation.scenes.forEach((scene) => {
+      const returnsToCurrentScene = scene.navigationPoints.some(
+        (point) => point.targetSceneId === currentScene.id
+      );
+
+      if (returnsToCurrentScene) {
+        sceneIdsToPreload.add(scene.id);
+      }
+    });
+
+    sceneIdsToPreload.forEach((sceneId) => {
+      const imagePath = scenesById.get(sceneId)?.imagePath;
+
+      if (imagePath) {
+        const image = new Image();
+        image.src = imagePath;
+      }
+    });
+  }, [currentScene, presentation.scenes, scenesById]);
+
+  const handleStart = () => {
+    setSceneTransition("forward");
+    setSceneEntered(false);
+    setHasStarted(true);
+  };
+
+  const handleSceneChange = (
+    sceneId: SceneId,
+    transition: SceneTransition = "forward"
+  ) => {
+    setSceneTransition(transition);
+    setSceneEntered(false);
     setCurrentSceneId(sceneId);
     setSelectedContext(null);
+    setReservationIntentStarted(false);
   };
 
   const handleContextSelect = (context: SelectableContext) => {
@@ -41,6 +116,12 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
       ...context,
       sceneTitle: currentScene.title
     });
+    setReservationIntentStarted(false);
+  };
+
+  const handleContextReset = () => {
+    setSelectedContext(null);
+    setReservationIntentStarted(false);
   };
 
   return (
@@ -54,16 +135,14 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
             <div className={styles.venueDepth} aria-hidden="true" />
           </div>
           <SceneMedia
-            imagePath={
-              presentation.scenes.find(
-                (scene) => scene.id === presentation.initialSceneId
-              )?.imagePath
-            }
-            key={
-              presentation.scenes.find(
-                (scene) => scene.id === presentation.initialSceneId
-              )?.imagePath ?? "missing-hero"
-            }
+            imagePath={initialScene.imagePath}
+            imagePosition={initialScene.imagePosition}
+            imageFit={initialScene.imageFit}
+            imageScale={initialScene.imageScale}
+            sceneId={presentation.initialSceneId}
+            sceneEntered={sceneEntered}
+            transition={sceneTransition}
+            key={initialScene.imagePath ?? "missing-hero"}
             title={presentation.headline}
           />
 
@@ -74,7 +153,7 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
             <button
               className={styles.primaryButton}
               type="button"
-              onClick={() => setHasStarted(true)}
+              onClick={handleStart}
             >
               {presentation.primaryCta}
             </button>
@@ -93,6 +172,12 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
           </div>
           <SceneMedia
             imagePath={currentScene.imagePath}
+            imageFit={currentScene.imageFit}
+            imagePosition={currentScene.imagePosition}
+            imageScale={currentScene.imageScale}
+            sceneId={currentScene.id}
+            sceneEntered={sceneEntered}
+            transition={sceneTransition}
             key={currentScene.imagePath ?? currentScene.id}
             title={currentScene.title}
           />
@@ -104,7 +189,7 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
           </div>
 
           <div className={styles.hotspotLayer} aria-label="Навігація простором">
-            {currentScene.navigationPoints.map((point) => (
+            {spatialNavigationPoints.map((point) => (
               <button
                 className={`${styles.hotspotButton} ${styles[point.placement]}`}
                 key={`${currentScene.id}-${point.targetSceneId}`}
@@ -114,7 +199,7 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
                 title={point.disabled ? point.disabledHint : undefined}
                 onClick={() => {
                   if (!point.disabled) {
-                    handleSceneChange(point.targetSceneId);
+                    handleSceneChange(point.targetSceneId, point.transition);
                   }
                 }}
               >
@@ -124,7 +209,52 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
             ))}
           </div>
 
-          {currentScene.selectableContexts.length > 0 ? (
+          {(routeActionPoints.length > 0 || routeSelectContexts.length > 0) &&
+          !selectedContextBelongsToCurrentScene ? (
+            <div className={styles.routeActionPanel} aria-label="Дії маршруту">
+              {routeActionPoints.map((point) => (
+                <button
+                  className={`${styles.routeActionButton} ${
+                    point.transition === "inspect" ? styles.inspectAction : ""
+                  } ${
+                    point.transition === "forward" ? styles.forwardAction : ""
+                  }`}
+                  key={`${currentScene.id}-${point.targetSceneId}`}
+                  aria-disabled={point.disabled}
+                  disabled={point.disabled}
+                  type="button"
+                  title={point.disabled ? point.disabledHint : undefined}
+                  onClick={() => {
+                    if (!point.disabled) {
+                      handleSceneChange(point.targetSceneId, point.transition);
+                    }
+                  }}
+                >
+                  {point.label}
+                  {point.disabledHint ? <small>{point.disabledHint}</small> : null}
+                </button>
+              ))}
+              {routeSelectContexts.map((context) => {
+                const isSelected = selectedContext?.id === context.id;
+
+                return (
+                  <button
+                    className={`${styles.routeActionButton} ${
+                      context.tableNumber ? styles.tableSelectAction : ""
+                    }`}
+                    key={context.id}
+                    type="button"
+                    aria-pressed={isSelected ? "true" : undefined}
+                    onClick={() => handleContextSelect(context)}
+                  >
+                    {context.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {currentScene.selectableContexts.length > 0 && !usesActionPanel ? (
             <div className={styles.contextLayer} aria-label="Вибір місця">
               {currentScene.selectableContexts.map((context) => {
                 const isSelected = selectedContext?.id === context.id;
@@ -149,14 +279,36 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
 
           {selectedContext ? (
             <aside className={styles.selectionBar} aria-live="polite">
-              <strong>
-                {selectedContext.tableNumber
-                  ? `Ви обрали столик №${selectedContext.tableNumber}`
-                  : `Ви обрали: ${selectedContext.label}`}
-              </strong>
-              <button className={styles.disabledButton} type="button">
-                Продовжити бронювання
-              </button>
+              <div className={styles.selectionCopy}>
+                <strong>
+                  {reservationIntentStarted
+                    ? "Намір бронювання збережено"
+                    : selectedContext.tableNumber
+                      ? `Ви обрали столик ${selectedContext.tableNumber}`
+                      : `Ви обрали: ${selectedContext.label}`}
+                </strong>
+                <span>
+                  {reservationIntentStarted
+                    ? "Наступним кроком буде коротка форма бронювання для цього місця."
+                    : "Можете продовжити бронювання або повернутись і вибрати інший столик."}
+                </span>
+              </div>
+              <div className={styles.selectionActions}>
+                <button
+                  className={styles.selectionPrimaryButton}
+                  type="button"
+                  onClick={() => setReservationIntentStarted(true)}
+                >
+                  Продовжити бронювання
+                </button>
+                <button
+                  className={styles.selectionSecondaryButton}
+                  type="button"
+                  onClick={handleContextReset}
+                >
+                  Обрати інший столик
+                </button>
+              </div>
             </aside>
           ) : null}
         </section>
@@ -167,42 +319,84 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
 
 type SceneMediaProps = {
   imagePath?: string;
+  imageFit?: "cover" | "contain";
+  imagePosition?: string;
+  imageScale?: number;
+  sceneId: SceneId;
+  sceneEntered: boolean;
   title: string;
+  transition: SceneTransition;
 };
 
-function SceneMedia({ imagePath, title }: SceneMediaProps) {
-  const [imageState, setImageState] = useState<"loading" | "loaded" | "missing">(
-    imagePath ? "loading" : "missing"
-  );
+function SceneMedia({
+  imagePath,
+  imageFit,
+  imagePosition,
+  imageScale,
+  sceneId,
+  sceneEntered,
+  title,
+  transition
+}: SceneMediaProps) {
+  const [failedImagePath, setFailedImagePath] = useState<string | null>(null);
+
+  useEffect(() => {
+    setFailedImagePath(null);
+  }, [imagePath, sceneId]);
 
   if (!imagePath) {
     return (
-      <div className={styles.missingImageFallback}>
-        <span>Очікується фото: шлях ще не задано</span>
+      <div className={styles.sceneMedia}>
+        <div className={styles.missingImageFallback}>
+          <span>Очікується фото: шлях ще не задано</span>
+        </div>
       </div>
     );
   }
 
-  return (
-    <div className={styles.sceneMedia}>
-      {imageState !== "missing" ? (
-        // eslint-disable-next-line @next/next/no-img-element -- Real venue photos may be absent during MVP setup, so this path needs simple onError fallback handling.
-        <img
-          alt={title}
-          className={`${styles.scenePhoto} ${
-            imageState === "loaded" ? styles.scenePhotoLoaded : ""
-          }`}
-          src={imagePath}
-          onLoad={() => setImageState("loaded")}
-          onError={() => setImageState("missing")}
-        />
-      ) : null}
+  const showFallback = failedImagePath === imagePath;
+  const imageFitMode = imageFit ?? "contain";
+  const transitionClass = {
+    back: styles.sceneTransitionBack,
+    forward: styles.sceneTransitionForward,
+    inspect: styles.sceneTransitionInspect,
+    switch: styles.sceneTransitionSwitch
+  }[transition];
 
-      {imageState !== "loaded" ? (
-        <div className={styles.missingImageFallback}>
-          <span>Очікується фото: {imagePath}</span>
-        </div>
-      ) : null}
+  return (
+    <div
+      className={`${styles.sceneMedia} ${
+        imageFitMode === "contain" ? styles.sceneMediaContain : ""
+      } ${imageFitMode === "cover" ? styles.sceneMediaCover : ""} ${
+        sceneEntered ? styles.sceneMediaEntered : ""
+      } ${transitionClass}`}
+    >
+      <div className={styles.sceneMediaFrame}>
+        {!showFallback ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Real venue photos may be absent during MVP setup, so this path needs simple onError fallback handling.
+          <img
+            alt={title}
+            className={`${styles.scenePhoto} ${
+              imageFitMode === "contain"
+                ? styles.scenePhotoContain
+                : styles.scenePhotoCover
+            }`}
+            key={imagePath}
+            src={imagePath}
+            style={{
+              objectPosition: imagePosition ?? "center center",
+              transform: imageScale ? `scale(${imageScale})` : undefined
+            }}
+            onError={() => setFailedImagePath(imagePath)}
+          />
+        ) : null}
+
+        {showFallback ? (
+          <div className={styles.missingImageFallback}>
+            <span>Очікується фото: {imagePath}</span>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

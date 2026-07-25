@@ -9,10 +9,13 @@ export type SceneHotspotPlacement =
   | "back"
   | "table";
 
+export type SceneTransition = "forward" | "back" | "inspect" | "switch";
+
 export type SceneHotspot<SceneId extends string> = {
   label: string;
   targetSceneId: SceneId;
   placement: SceneHotspotPlacement;
+  transition?: SceneTransition;
   disabled?: boolean;
   disabledHint?: string;
 };
