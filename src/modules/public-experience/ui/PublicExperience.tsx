@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import type {
   SceneTransition,
   SceneId,
@@ -17,6 +18,8 @@ type SelectedContext = SelectableContext & {
   sceneTitle: string;
 };
 
+type ReservationStep = "confirmation" | "form" | "success";
+
 export function PublicExperience({ presentation }: PublicExperienceProps) {
   const [hasStarted, setHasStarted] = useState(false);
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>(
@@ -24,8 +27,8 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
   );
   const [selectedContext, setSelectedContext] =
     useState<SelectedContext | null>(null);
-  const [reservationIntentStarted, setReservationIntentStarted] =
-    useState(false);
+  const [reservationStep, setReservationStep] =
+    useState<ReservationStep>("confirmation");
   const [sceneTransition, setSceneTransition] =
     useState<SceneTransition>("forward");
   const [sceneEntered, setSceneEntered] = useState(true);
@@ -108,7 +111,7 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
     setSceneEntered(false);
     setCurrentSceneId(sceneId);
     setSelectedContext(null);
-    setReservationIntentStarted(false);
+    setReservationStep("confirmation");
   };
 
   const handleContextSelect = (context: SelectableContext) => {
@@ -116,12 +119,25 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
       ...context,
       sceneTitle: currentScene.title
     });
-    setReservationIntentStarted(false);
+    setReservationStep("confirmation");
   };
 
   const handleContextReset = () => {
     setSelectedContext(null);
-    setReservationIntentStarted(false);
+    setReservationStep("confirmation");
+  };
+
+  const handleReservationSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setReservationStep("success");
+  };
+
+  const handleReturnToTerrace = () => {
+    setSceneTransition("back");
+    setSceneEntered(false);
+    setCurrentSceneId("terrace-entry");
+    setSelectedContext(null);
+    setReservationStep("confirmation");
   };
 
   return (
@@ -279,36 +295,119 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
 
           {selectedContext ? (
             <aside className={styles.selectionBar} aria-live="polite">
-              <div className={styles.selectionCopy}>
-                <strong>
-                  {reservationIntentStarted
-                    ? "Намір бронювання збережено"
-                    : selectedContext.tableNumber
-                      ? `Ви обрали столик ${selectedContext.tableNumber}`
-                      : `Ви обрали: ${selectedContext.label}`}
-                </strong>
-                <span>
-                  {reservationIntentStarted
-                    ? "Наступним кроком буде коротка форма бронювання для цього місця."
-                    : "Можете продовжити бронювання або повернутись і вибрати інший столик."}
-                </span>
-              </div>
-              <div className={styles.selectionActions}>
-                <button
-                  className={styles.selectionPrimaryButton}
-                  type="button"
-                  onClick={() => setReservationIntentStarted(true)}
+              {reservationStep === "confirmation" ? (
+                <>
+                  <div className={styles.selectionCopy}>
+                    <strong>
+                      {selectedContext.tableNumber
+                        ? `Ви обрали столик ${selectedContext.tableNumber}`
+                        : `Ви обрали: ${selectedContext.label}`}
+                    </strong>
+                    <span>
+                      Залишилось вказати контактні дані, щоб ресторан міг
+                      підтвердити бронювання.
+                    </span>
+                  </div>
+                  <div className={styles.selectionActions}>
+                    <button
+                      className={styles.selectionPrimaryButton}
+                      type="button"
+                      onClick={() => setReservationStep("form")}
+                    >
+                      Продовжити бронювання
+                    </button>
+                    <button
+                      className={styles.selectionSecondaryButton}
+                      type="button"
+                      onClick={handleContextReset}
+                    >
+                      Обрати інший столик
+                    </button>
+                  </div>
+                </>
+              ) : null}
+
+              {reservationStep === "form" ? (
+                <form
+                  className={styles.reservationForm}
+                  onSubmit={handleReservationSubmit}
                 >
-                  Продовжити бронювання
-                </button>
-                <button
-                  className={styles.selectionSecondaryButton}
-                  type="button"
-                  onClick={handleContextReset}
-                >
-                  Обрати інший столик
-                </button>
-              </div>
+                  <div className={styles.selectionCopy}>
+                    <strong>
+                      {selectedContext.tableNumber
+                        ? `Бронювання столика ${selectedContext.tableNumber}`
+                        : "Заявка на бронювання"}
+                    </strong>
+                    <span>
+                      Це демо-крок: дані залишаються тільки на цьому екрані.
+                    </span>
+                  </div>
+
+                  <div className={styles.reservationFields}>
+                    <label>
+                      <span>Ім&apos;я</span>
+                      <input name="name" required type="text" />
+                    </label>
+                    <label>
+                      <span>Телефон</span>
+                      <input name="phone" required type="tel" />
+                    </label>
+                    <label>
+                      <span>Дата</span>
+                      <input name="date" required type="date" />
+                    </label>
+                    <label>
+                      <span>Час</span>
+                      <input name="time" required type="time" />
+                    </label>
+                    <label>
+                      <span>Кількість гостей</span>
+                      <input min="1" name="guests" required type="number" />
+                    </label>
+                    <label className={styles.fullField}>
+                      <span>Коментар</span>
+                      <textarea name="comment" rows={2} />
+                    </label>
+                  </div>
+
+                  <div className={styles.selectionActions}>
+                    <button
+                      className={styles.selectionPrimaryButton}
+                      type="submit"
+                    >
+                      Надіслати заявку
+                    </button>
+                    <button
+                      className={styles.selectionSecondaryButton}
+                      type="button"
+                      onClick={handleContextReset}
+                    >
+                      Обрати інший столик
+                    </button>
+                  </div>
+                </form>
+              ) : null}
+
+              {reservationStep === "success" ? (
+                <>
+                  <div className={styles.selectionCopy}>
+                    <strong>Заявку створено</strong>
+                    <span>
+                      У реальному бронюванні ресторан отримає ці дані й
+                      підтвердить столик.
+                    </span>
+                  </div>
+                  <div className={styles.selectionActions}>
+                    <button
+                      className={styles.selectionPrimaryButton}
+                      type="button"
+                      onClick={handleReturnToTerrace}
+                    >
+                      Повернутись до тераси
+                    </button>
+                  </div>
+                </>
+              ) : null}
             </aside>
           ) : null}
         </section>

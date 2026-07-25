@@ -663,7 +663,7 @@
   right: auto;
   bottom: calc(5.15rem + env(safe-area-inset-bottom));
   display: grid;
-  width: min(32rem, calc(100vw - 1rem));
+  width: min(34rem, calc(100vw - 1rem));
   gap: 0.7rem;
   padding: 0.8rem;
   border: 1px solid var(--stumari-border);
@@ -738,6 +738,53 @@
   background: var(--stumari-surface-strong);
 }
 
+.reservationForm {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.reservationFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.reservationFields label {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--stumari-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.reservationFields input,
+.reservationFields textarea {
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.5rem 0.62rem;
+  border: 1px solid rgb(183 47 40 / 25%);
+  border-radius: 0.72rem;
+  background: var(--stumari-surface);
+  color: var(--stumari-text);
+  font: inherit;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.reservationFields textarea {
+  resize: vertical;
+}
+
+.reservationFields input:focus,
+.reservationFields textarea:focus {
+  border-color: var(--stumari-border-strong);
+  box-shadow: 0 0 0 0.16rem rgb(183 47 40 / 10%);
+}
+
+.fullField {
+  grid-column: 1 / -1;
+}
+
 .disabledButton {
   min-height: 2rem;
   padding: 0.35rem 0.58rem;
@@ -796,6 +843,10 @@
 
   .selectionActions {
     flex-direction: column;
+  }
+
+  .reservationFields {
+    grid-template-columns: 1fr;
   }
 
   .disabledButton {
