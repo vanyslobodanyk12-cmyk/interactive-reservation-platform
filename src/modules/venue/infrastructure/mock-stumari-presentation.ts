@@ -2,14 +2,77 @@ import type {
   NavigationPoint,
   SceneId,
   SelectableContext,
+  TableProfile,
   VenuePresentation,
   VenueScene
 } from "../domain/venue-presentation";
 
+const stumariTableProfiles: TableProfile[] = [
+  {
+    id: "table-1-selection",
+    number: 1,
+    title: "Столик 1",
+    tags: ["Панорамне скління", "Вид на вулицю"],
+    description: "Прямий огляд на вулицю та простір за терасою."
+  },
+  {
+    id: "table-2-selection",
+    number: 2,
+    title: "Столик 2",
+    tags: ["Вид на дерева", "Більше зелені"],
+    description:
+      "У полі зору більше дерев і зелені, а вулиця залишається відкритою для огляду."
+  },
+  {
+    id: "table-3-selection",
+    number: 3,
+    title: "Столик 3",
+    tags: ["Дерева та вулиця", "Центральний огляд"],
+    description:
+      "Звідси добре видно і зовнішнє оточення, і простір самої тераси."
+  },
+  {
+    id: "table-4-selection",
+    number: 4,
+    title: "Столик 4",
+    tags: ["Панорамний вид", "Відкрите поле зору"],
+    description:
+      "Широкий огляд на вулицю, дерева та простір перед терасою."
+  },
+  {
+    id: "table-5-selection",
+    number: 5,
+    title: "Столик 5",
+    tags: ["Більше зелені", "Вид крізь штори"],
+    description:
+      "Штори та зелень обрамляють зовнішній вид і роблять простір візуально камернішим."
+  },
+  {
+    id: "table-6-selection",
+    number: 6,
+    title: "Столик 6",
+    tags: ["Край тераси", "Широкий зовнішній вид"],
+    description:
+      "У полі зору більше зовнішнього простору і менше самого ряду столиків."
+  }
+];
+
+const tableProfile = (tableNumber: number): TableProfile => {
+  const profile = stumariTableProfiles.find(
+    ({ number }) => number === tableNumber
+  );
+
+  if (!profile) {
+    throw new Error(`Missing Stumari table profile for table ${tableNumber}`);
+  }
+
+  return profile;
+};
+
 const tableSelectContext = (tableNumber: number): SelectableContext => ({
-  id: `table-${tableNumber}-selection`,
+  id: tableProfile(tableNumber).id,
   label: `Обрати цей столик`,
-  hint: `Столик №${tableNumber}`,
+  hint: tableProfile(tableNumber).title,
   placement: "bottom",
   tableNumber
 });
@@ -19,14 +82,12 @@ const tableView = (
   angle: "a" | "b",
   imagePath: string
 ): VenueScene => {
+  const profile = tableProfile(tableNumber);
   const oppositeAngle = angle === "a" ? "b" : "a";
 
   return {
     id: `table-${tableNumber}-view-${angle}` as SceneId,
-    title:
-      angle === "a"
-        ? `Вид зі столика ${tableNumber}`
-        : `Інший вид столика ${tableNumber}`,
+    title: profile.title,
     description: "Подивіться, як виглядає місце очима гостя.",
     imagePath,
     imageFit: "contain",
@@ -58,6 +119,7 @@ const tableApproach = (
   previousSceneId: SceneId,
   nextSceneId?: SceneId
 ): VenueScene => {
+  const profile = tableProfile(tableNumber);
   const navigationPoints: NavigationPoint[] = [
     {
       label: "Оглянути столик",
@@ -85,7 +147,7 @@ const tableApproach = (
 
   return {
     id: `table-${tableNumber}-approach` as SceneId,
-    title: `Столик ${tableNumber}`,
+    title: profile.title,
     description: nextSceneId
       ? "Можете оглянути цей столик або пройти далі терасою."
       : "Останній столик на цьому маршруті терасою.",
@@ -105,8 +167,8 @@ const tableTransition = (
   imagePath: string
 ): VenueScene => ({
   id: `table-${fromTableNumber}-to-table-${toTableNumber}-transition` as SceneId,
-  title: "Наступна зона тераси",
-  description: `Пройдіть далі до столика ${toTableNumber}.`,
+  title: "Далі терасою",
+  description: `Наступний — столик ${toTableNumber}.`,
   imagePath,
   visualTone: "terrace",
   actionLayout: "actionPanel",
@@ -134,6 +196,7 @@ export const mockStumariPresentation: VenuePresentation = {
   supportingText: "Пройдіться терасою крок за кроком і оберіть столик після особистого огляду.",
   primaryCta: "Почати прогулянку",
   initialSceneId: "stumari-entrance",
+  tableProfiles: stumariTableProfiles,
   scenes: [
     {
       id: "stumari-entrance",

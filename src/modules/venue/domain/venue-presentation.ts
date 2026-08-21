@@ -44,6 +44,14 @@ export type NavigationPoint = SceneHotspot<SceneId> & {
 
 export type SelectableContext = SceneSelectableContext;
 
+export type TableProfile = {
+  id: string;
+  number: number;
+  title: string;
+  tags?: string[];
+  description?: string;
+};
+
 export type VenueScene = Omit<
   SceneNode<SceneId>,
   "hotspots" | "mode" | "selectableContexts"
@@ -72,4 +80,5 @@ export type VenuePresentation = {
   primaryCta: string;
   initialSceneId: SceneId;
   scenes: VenueScene[];
+  tableProfiles?: TableProfile[];
 };

@@ -455,6 +455,108 @@
   line-height: 1.32;
 }
 
+.tableSceneHeader {
+  max-width: min(21rem, calc(100vw - 2rem));
+  gap: 0.28rem;
+  padding: 0.62rem 0.72rem;
+}
+
+.tableSceneHeader .venueName {
+  font-size: clamp(0.75rem, 0.82vw, 0.8125rem);
+}
+
+.sceneHeader.tableSceneHeader h1 {
+  font-size: clamp(1.25rem, 1.42vw, 1.375rem);
+  line-height: 1.08;
+}
+
+.tablePassport {
+  display: grid;
+  gap: 0.42rem;
+  margin-top: 0.18rem;
+  padding-top: 0.52rem;
+  border-top: 1px solid var(--stumari-border);
+}
+
+.tableMetadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tableMetadata li {
+  padding: 0.22rem 0.46rem;
+  border: 1px solid var(--stumari-border);
+  border-radius: 999rem;
+  background: var(--stumari-surface);
+  color: var(--stumari-text);
+  font-size: clamp(0.8125rem, 0.9vw, 0.875rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sceneHeader .tablePassportDescription {
+  max-width: 19.5rem;
+  color: var(--stumari-text);
+  font-size: clamp(0.9375rem, 1.02vw, 1rem);
+  line-height: 1.42;
+}
+
+.positionIndicator {
+  margin-top: 0.26rem;
+  padding-top: 0.38rem;
+  border-top: 1px solid var(--stumari-border);
+}
+
+.positionIndicator ol {
+  display: flex;
+  gap: 0.2rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.positionIndicator li {
+  display: flex;
+  gap: 0.2rem;
+  align-items: center;
+  color: var(--stumari-muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.tableSceneHeader .positionIndicator li {
+  font-size: clamp(0.8125rem, 0.9vw, 0.875rem);
+}
+
+.positionIndicator li + li::before {
+  content: "—";
+  color: rgb(122 90 82 / 62%);
+  font-weight: 500;
+}
+
+.positionIndicator span {
+  display: inline-grid;
+  min-width: 1.1rem;
+  min-height: 1.1rem;
+  padding: 0.08rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 999rem;
+  place-items: center;
+}
+
+.positionIndicator .positionCurrent {
+  border-color: var(--stumari-red-dark);
+  background: var(--stumari-surface-strong);
+  color: var(--stumari-red-dark);
+  font-weight: 900;
+  box-shadow: inset 0 -0.08rem 0 rgb(127 31 26 / 20%);
+}
+
 .hotspotLayer,
 .contextLayer {
   inset: 0;
@@ -674,6 +776,12 @@
   transform: translateX(-50%);
 }
 
+.selectionBarForm {
+  max-height: calc(100svh - 6.4rem - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .selectionBar strong {
   display: block;
   color: var(--stumari-text);
@@ -741,6 +849,28 @@
 .reservationForm {
   display: grid;
   gap: 0.7rem;
+}
+
+.reservationTableSummary {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.58rem;
+  border: 1px solid var(--stumari-border);
+  border-radius: 0.8rem;
+  background: var(--stumari-surface);
+}
+
+.reservationTableSummary strong {
+  color: var(--stumari-red-dark);
+  font-size: 0.9rem;
+}
+
+.reservationTableLabel {
+  color: var(--stumari-muted);
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .reservationFields {

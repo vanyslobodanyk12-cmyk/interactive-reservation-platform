@@ -6,6 +6,7 @@ import type {
   SceneTransition,
   SceneId,
   SelectableContext,
+  TableProfile,
   VenuePresentation
 } from "@/modules/venue/domain/venue-presentation";
 import styles from "./PublicExperience.module.css";
@@ -20,6 +21,21 @@ type SelectedContext = SelectableContext & {
 
 type ReservationStep = "confirmation" | "form" | "success";
 
+type TerracePosition = "entrance" | number;
+
+const getTerracePosition = (
+  sceneId: SceneId,
+  tableNumber?: number
+): TerracePosition => {
+  if (tableNumber) {
+    return tableNumber;
+  }
+
+  const transitionStart = sceneId.match(/^table-(\d+)-to-table-/)?.[1];
+
+  return transitionStart ? Number(transitionStart) : "entrance";
+};
+
 export function PublicExperience({ presentation }: PublicExperienceProps) {
   const [hasStarted, setHasStarted] = useState(false);
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>(
@@ -33,6 +49,46 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
     useState<SceneTransition>("forward");
   const [sceneEntered, setSceneEntered] = useState(true);
 
+  useEffect(() => {
+    // The local Next.js badge reads like a compass in this guest-facing flow.
+    let hiddenDevToolsButton: HTMLElement | null = null;
+    let previousDisplay = "";
+
+    const hideDevToolsIndicator = () => {
+      if (hiddenDevToolsButton?.isConnected) {
+        return;
+      }
+
+      const portal = document.querySelector<HTMLElement>("nextjs-portal");
+      const devToolsButton =
+        portal?.shadowRoot?.querySelector<HTMLElement>("#next-logo") ?? null;
+
+      if (!devToolsButton) {
+        return;
+      }
+
+      hiddenDevToolsButton = devToolsButton;
+      previousDisplay = devToolsButton.style.display;
+      devToolsButton.style.display = "none";
+    };
+
+    const observer = new MutationObserver(hideDevToolsIndicator);
+
+    hideDevToolsIndicator();
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+
+    return () => {
+      observer.disconnect();
+
+      if (hiddenDevToolsButton?.isConnected) {
+        hiddenDevToolsButton.style.display = previousDisplay;
+      }
+    };
+  }, []);
+
   const scenesById = useMemo(
     () => new Map(presentation.scenes.map((scene) => [scene.id, scene])),
     [presentation.scenes]
@@ -45,6 +101,26 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
     () =>
       scenesById.get(presentation.initialSceneId) ?? presentation.scenes[0],
     [presentation.initialSceneId, presentation.scenes, scenesById]
+  );
+  const tableProfilesByNumber = useMemo(
+    () =>
+      new Map(
+        (presentation.tableProfiles ?? []).map((profile) => [
+          profile.number,
+          profile
+        ])
+      ),
+    [presentation.tableProfiles]
+  );
+  const currentTableProfile = currentScene.tableNumber
+    ? tableProfilesByNumber.get(currentScene.tableNumber)
+    : undefined;
+  const selectedTableProfile = selectedContext?.tableNumber
+    ? tableProfilesByNumber.get(selectedContext.tableNumber)
+    : undefined;
+  const currentTerracePosition = getTerracePosition(
+    currentScene.id,
+    currentScene.tableNumber
   );
   const usesActionPanel = currentScene.actionLayout === "actionPanel";
   const routeActionPoints = usesActionPanel
@@ -198,10 +274,23 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
             title={currentScene.title}
           />
 
-          <div className={styles.sceneHeader}>
+          <div
+            className={`${styles.sceneHeader} ${
+              currentTableProfile ? styles.tableSceneHeader : ""
+            }`}
+          >
             <p className={styles.venueName}>{presentation.venueName}</p>
             <h1 id="current-scene-title">{currentScene.title}</h1>
-            <p>{currentScene.description}</p>
+            {!currentTableProfile ? <p>{currentScene.description}</p> : null}
+            {currentTableProfile ? (
+              <TablePassport profile={currentTableProfile} />
+            ) : null}
+            {presentation.tableProfiles?.length ? (
+              <TerracePositionIndicator
+                currentPosition={currentTerracePosition}
+                tableProfiles={presentation.tableProfiles}
+              />
+            ) : null}
           </div>
 
           <div className={styles.hotspotLayer} aria-label="Навігація простором">
@@ -294,7 +383,12 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
           ) : null}
 
           {selectedContext ? (
-            <aside className={styles.selectionBar} aria-live="polite">
+            <aside
+              className={`${styles.selectionBar} ${
+                reservationStep === "form" ? styles.selectionBarForm : ""
+              }`}
+              aria-live="polite"
+            >
               {reservationStep === "confirmation" ? (
                 <>
                   <div className={styles.selectionCopy}>
@@ -342,6 +436,19 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
                       Це демо-крок: дані залишаються тільки на цьому екрані.
                     </span>
                   </div>
+
+                  {selectedTableProfile ? (
+                    <section
+                      className={styles.reservationTableSummary}
+                      aria-label="Обраний столик"
+                    >
+                      <span className={styles.reservationTableLabel}>
+                        Обраний столик
+                      </span>
+                      <strong>{selectedTableProfile.title}</strong>
+                      <TableMetadata profile={selectedTableProfile} />
+                    </section>
+                  ) : null}
 
                   <div className={styles.reservationFields}>
                     <label>
@@ -413,6 +520,107 @@ export function PublicExperience({ presentation }: PublicExperienceProps) {
         </section>
       )}
     </main>
+  );
+}
+
+type TableProfileProps = {
+  profile: TableProfile;
+};
+
+function TablePassport({ profile }: TableProfileProps) {
+  const metadataValues = getTableMetadataValues(profile);
+  const description = profile.description?.trim();
+
+  if (metadataValues.length === 0 && !description) {
+    return null;
+  }
+
+  return (
+    <section
+      className={styles.tablePassport}
+      aria-label={`Паспорт столика ${profile.number}`}
+    >
+      <TableMetadata profile={profile} />
+      {description ? (
+        <p className={styles.tablePassportDescription}>{description}</p>
+      ) : null}
+    </section>
+  );
+}
+
+function getTableMetadataValues(profile: TableProfile): string[] {
+  return (profile.tags ?? []).flatMap((tag) => {
+    const normalizedTag = tag.trim();
+
+    return normalizedTag ? [normalizedTag] : [];
+  });
+}
+
+function TableMetadata({ profile }: TableProfileProps) {
+  const metadataValues = getTableMetadataValues(profile);
+
+  if (metadataValues.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul className={styles.tableMetadata} aria-label="Характеристики столика">
+      {metadataValues.map((value) => (
+        <li key={value}>{value}</li>
+      ))}
+    </ul>
+  );
+}
+
+type TerracePositionIndicatorProps = {
+  currentPosition: TerracePosition;
+  tableProfiles: TableProfile[];
+};
+
+function TerracePositionIndicator({
+  currentPosition,
+  tableProfiles
+}: TerracePositionIndicatorProps) {
+  const terracePositions: Array<{
+    id: TerracePosition;
+    label: string;
+    accessibleLabel: string;
+  }> = [
+    { id: "entrance", label: "Вхід", accessibleLabel: "Вхід на терасу" },
+    ...tableProfiles.map((profile) => ({
+      id: profile.number,
+      label: String(profile.number),
+      accessibleLabel: profile.title
+    }))
+  ];
+
+  return (
+    <div
+      className={styles.positionIndicator}
+      aria-label="Положення на маршруті терасою"
+    >
+      <ol>
+        {terracePositions.map((position) => {
+          const isCurrent = position.id === currentPosition;
+
+          return (
+            <li key={position.id}>
+              <span
+                className={isCurrent ? styles.positionCurrent : undefined}
+                aria-current={isCurrent ? "location" : undefined}
+                aria-label={
+                  isCurrent
+                    ? `Поточне розташування: ${position.accessibleLabel}`
+                    : undefined
+                }
+              >
+                {position.label}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
